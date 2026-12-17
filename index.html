@@ -70,6 +70,9 @@ td{padding:8px 5px;border-bottom:1px solid var(--gb);vertical-align:top}tr:nth-c
 svg .n{fill:var(--num,currentColor)}
 button.on .n,button.b:not(.gh) .n,.tag .n{color:inherit}
 .nc{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.nc button,.nc input{width:36px;height:36px;border-radius:50%;border:2px solid var(--gb);padding:0}.nc .df{width:auto;border-radius:99px;padding:0 12px;background:var(--in);color:var(--tx)}
+header,main,nav{zoom:var(--z,1.15)}
+[data-bg=white]{--bgi:#fff;--gl:#fff;--gb:#d5dbe8;--sh:none;--in:#fff;--dd:#fff}
+[data-bg=white] body::before,[data-bg=white] body::after{display:none}
 </style>
 </head>
 <body>
@@ -125,8 +128,8 @@ document.addEventListener('click',e=>{if(!e.target.closest('.dd'))document.query
 function edT(){const t=S.set.types.find(t=>t.id==$v('ed_t'));if(t)$('#ed_r').value=t.r}
 function T(t){tab=t;pend=null;lc=null;ed=null;R()}
 function go(t,s){if(s)ssub=s;T(t)}
-function tm(){S.set.mode=S.set.mode=='dark'?'light':'dark';save();R()}
-function R(){const d=document.documentElement.dataset;d.mode=S.set.mode;d.acc=S.set.acc;const st=document.documentElement.style;S.set.num?st.setProperty('--num',S.set.num):st.removeProperty('--num');$('#mb').textContent=S.set.mode=='dark'?'☀️ Light':'🌙 Dark';$('#hd').textContent='🖨️ '+S.set.shop;L();$('#v').innerHTML=V[tab]();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab));if(tab=='sell'&&ssub=='n')calc()}
+function tm(){S.set.white=false;S.set.mode=S.set.mode=='dark'?'light':'dark';save();R()}
+function R(){const d=document.documentElement.dataset;d.mode=S.set.mode;d.acc=S.set.acc;d.bg=S.set.white?'white':'';if(S.set.white)d.mode='light';document.documentElement.style.setProperty('--z',S.set.z||1.15);const st=document.documentElement.style;S.set.num?st.setProperty('--num',S.set.num):st.removeProperty('--num');$('#mb').textContent=S.set.mode=='dark'?'☀️ Light':'🌙 Dark';$('#hd').textContent='🖨️ '+S.set.shop;L();$('#v').innerHTML=V[tab]();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab));if(tab=='sell'&&ssub=='n')calc()}
 function del(k,id){if(pend==k+id){S[k]=S[k].filter(x=>x.id!=id);pend=null;save();R()}else{pend=k+id;R()}}
 const dbtn=(k,id)=>`<button class=s onclick="del('${k}','${id}')">${pend==k+id?'Sure?':'🗑'}</button>`;
 const bars=(v,l,h=110,w=26)=>{const mx=Math.max(...v,1);return `<div class=chart>${v.map((x,i)=>`<div class=bar style="width:${w}px"><small>${x||''}</small><div class=tube style="height:${h}px"><div class=fill style="height:${x/mx*100}%"></div></div><small>${l[i]}</small></div>`).join('')}</div>`};
@@ -209,24 +212,23 @@ function showPdf(u){modal(`<div class=mh><b>Ledger PDF ready</b></div><button cl
 async function pdfShare(){try{if(navigator.canShare&&navigator.canShare({files:[pdfF]})){await navigator.share({files:[pdfF],title:pdfF.name});return}msg('Sharing files isn’t supported in this browser. Use Download PDF instead.')}catch(e){if(e.name!='AbortError')msg('Sharing was blocked here ('+e.name+'). Use Download PDF instead.')}}
 function pdfDl(){try{const a=document.createElement('a');a.href=URL.createObjectURL(pdfB);a.download=pdfF.name;document.body.appendChild(a);a.click();a.remove();msg('Download started. If nothing happens, open the app from the ZIP file in Chrome.')}catch(e){msg('Download failed: '+e.message)}}
 function sharePdf(){const c=S.customers.find(c=>c.id==lc);if(!c)return;
-try{const r=led(c.id),b=r.length?r[r.length-1].b:0,mc=document.createElement('canvas').getContext('2d');mc.font='21px sans-serif';
-const wrap=t=>{const o=[];let ln='';for(const w of String(t).replace(/\s+/g,' ').split(' ')){const tr=ln?ln+' '+w:w;if(mc.measureText(tr).width>860&&ln){o.push(ln);ln=w}else ln=tr}if(ln)o.push(ln);return o.slice(0,4)};
-const ch=[];let cur=[],h=0;r.forEach(e=>{e.dl=e.desc?wrap(e.desc):[];e.rh=46+e.dl.length*26;if(h+e.rh>1320){ch.push(cur);cur=[];h=0}cur.push(e);h+=e.rh});ch.push(cur);
+try{const r=led(c.id),b=r.length?r[r.length-1].b:0,mc=document.createElement('canvas').getContext('2d');mc.font='34px sans-serif';
+const wrap=t=>{const o=[];let ln='';for(const w of String(t).replace(/\s+/g,' ').split(' ')){const tr=ln?ln+' '+w:w;if(mc.measureText(tr).width>980&&ln){o.push(ln);ln=w}else ln=tr}if(ln)o.push(ln);return o.slice(0,4)};
+const ch=[];let cur=[],h=0;r.forEach(e=>{e.dl=wrap(e.x+(e.tag=='cash'?' [Cash]':e.tag=='credit'?' [Credit]':'')+(e.extra?' [Additional '+n2(e.extra)+']':'')).concat(e.desc?wrap(e.desc):[]);e.rh=66+e.dl.length*44;if(h+e.rh>1300){ch.push(cur);cur=[];h=0}cur.push(e);h+=e.rh});ch.push(cur);
 const js=[],urls=[];
 ch.forEach((rows,pi)=>{const cv=document.createElement('canvas');cv.width=1190;cv.height=1684;const x=cv.getContext('2d'),F=z=>x.font=z+'px sans-serif';x.fillStyle='#fff';x.fillRect(0,0,1190,1684);x.textAlign='left';
-x.fillStyle='#1b2a5c';F('bold 46');x.fillText(S.set.shop,60,95);x.fillStyle='#555';F(27);x.fillText('Ledger: '+c.n+'  ·  '+today()+'  ·  Page '+(pi+1)+'/'+ch.length,60,140);
-if(!pi){F('bold 34');x.fillStyle=b>0?'#e11d48':'#16a34a';x.fillText((b>0?'Balance due: ':b<0?'Advance held: ':'Settled: ')+f(Math.abs(b)),60,200)}
-let y=250;x.fillStyle='#3b6df0';x.fillRect(50,y-34,1090,46);x.fillStyle='#fff';F('bold 25');x.fillText('Date',62,y);x.fillText('Details',190,y);x.textAlign='right';x.fillText('Bill',810,y);x.fillText('Paid',960,y);x.fillText('Balance',1130,y);y+=46;
-rows.forEach((e,i)=>{if(i%2){x.fillStyle='#eef2fb';x.fillRect(50,y-32,1090,e.rh)}x.fillStyle='#222';F(24);x.textAlign='left';x.fillText(ddmm(e.d),62,y);
-let t=e.x+(e.tag=='cash'?' [Cash]':e.tag=='credit'?' [Credit]':'')+(e.extra?' [Additional '+n2(e.extra)+']':'');while(x.measureText(t).width>540&&t.length>3)t=t.slice(0,-2);x.fillText(t,190,y);
-x.textAlign='right';x.fillText(e.bill?n2(e.bill):'-',810,y);x.fillText(e.paid?n2(e.paid):'-',960,y);x.fillStyle=e.b>0?'#e11d48':e.b<0?'#16a34a':'#222';x.fillText(e.b>0?n2(e.b)+' Due':e.b<0?n2(-e.b)+' Adv':'0',1130,y);
-x.textAlign='left';x.fillStyle='#667';x.font='italic 21px sans-serif';e.dl.forEach((l,k)=>x.fillText(l,190,y+26*(k+1)));y+=e.rh});
+x.fillStyle='#1b2a5c';F('bold 62');x.fillText(S.set.shop,60,100,1070);x.fillStyle='#333';F(36);x.fillText('Ledger: '+c.n+'  ·  '+today()+'  ·  Page '+(pi+1)+'/'+ch.length,60,160);
+if(!pi){F('bold 50');x.fillStyle=b>0?'#e11d48':'#16a34a';x.fillText((b>0?'Balance due: ':b<0?'Advance held: ':'Settled: ')+f(Math.abs(b)),60,232)}
+let y=310;x.fillStyle='#3b6df0';x.fillRect(50,y-46,1090,66);x.fillStyle='#fff';F('bold 36');x.fillText('Date',62,y);x.textAlign='right';x.fillText('Bill',550,y);x.fillText('Paid',820,y);x.fillText('Balance',1125,y);y+=70;
+rows.forEach((e,i)=>{if(i%2){x.fillStyle='#eef2fb';x.fillRect(50,y-46,1090,e.rh)}x.fillStyle='#111';F('bold 36');x.textAlign='left';x.fillText(ddmm(e.d),62,y);
+x.textAlign='right';x.fillText(e.bill?n2(e.bill):'-',550,y);x.fillText(e.paid?n2(e.paid):'-',820,y);x.fillStyle=e.b>0?'#e11d48':e.b<0?'#16a34a':'#111';x.fillText(e.b>0?n2(e.b)+' Due':e.b<0?n2(-e.b)+' Adv':'0',1125,y);
+x.textAlign='left';x.fillStyle='#333';F(34);e.dl.forEach((l,k)=>x.fillText(l,62,y+44*(k+1),1060));y+=e.rh});
 const d=cv.toDataURL('image/jpeg',.92);urls.push(d);const bs=atob(d.split(',')[1]),u=new Uint8Array(bs.length);for(let k=0;k<bs.length;k++)u[k]=bs.charCodeAt(k);js.push(u)});
 pdfB=mkPdf(js);pdfF=new File([pdfB],'Ledger-'+c.n.replace(/[^\w-]+/g,'_')+'.pdf',{type:'application/pdf'});showPdf(urls)}
 catch(e){modal('<div class=mh><b>Could not create the PDF</b></div><small>'+esc(e.message||e)+'</small><button class="b gh" onclick=pdfClose()>Close</button>')}}
 
 const used=c=>S.sales.some(s=>s.cust==c.id)||S.payments.some(p=>p.cust==c.id);
-V.set=()=>`<h3>Number colour</h3><div class=card><div class=nc><button class=df onclick="setNum('')">Default</button>${['#1d4ed8','#e11d48','#16a34a','#d97706','#7c3aed'].map(c=>`<button aria-label="${c}" style="background:${c}" onclick="setNum('${c}')"></button>`).join('')}<input type=color aria-label="Custom colour" value="${S.set.num||'#1d4ed8'}" onchange="setNum(this.value)"></div><p>Sample: <span>Rs. 1,250.00</span></p></div><h3>Appearance</h3><div class=card><div class=seg><button class="${S.set.mode=='light'?'on':''}" onclick="S.set.mode='light';save();R()">☀️ Light</button><button class="${S.set.mode=='dark'?'on':''}" onclick="S.set.mode='dark';save();R()">🌙 Dark</button></div>
+V.set=()=>`<h3>Number colour</h3><div class=card><div class=nc><button class=df onclick="setNum('')">Default</button>${['#1d4ed8','#e11d48','#16a34a','#d97706','#7c3aed'].map(c=>`<button aria-label="${c}" style="background:${c}" onclick="setNum('${c}')"></button>`).join('')}<input type=color aria-label="Custom colour" value="${S.set.num||'#1d4ed8'}" onchange="setNum(this.value)"></div><p>Sample: <span>Rs. 1,250.00</span></p></div><h3>Text size</h3><div class=card><div class=seg>${[[1,'Normal'],[1.15,'Large'],[1.3,'Extra large']].map(([z,l])=>`<button class="${(S.set.z||1.15)==z?'on':''}" onclick="S.set.z=${z};save();R()">${l}</button>`).join('')}</div></div><h3>Background</h3><div class=card><div class=seg><button class="${S.set.white?'':'on'}" onclick="S.set.white=false;save();R()">Colour</button><button class="${S.set.white?'on':''}" onclick="S.set.white=true;save();R()">Plain white</button></div></div><h3>Appearance</h3><div class=card><div class=seg><button class="${S.set.mode=='light'?'on':''}" onclick="S.set.mode='light';save();R()">☀️ Light</button><button class="${S.set.mode=='dark'?'on':''}" onclick="S.set.mode='dark';S.set.white=false;save();R()">🌙 Dark</button></div>
 <div class=sw>${[['ocean','#3b6df0'],['forest','#10a36a'],['sunset','#f2711c'],['grape','#8b3ff0'],['rose','#e0409a']].map(([k,c])=>`<i style="background:${c}" onclick="S.set.acc='${k}';save();R()"></i>`).join('')}</div></div>
 <h3>Customers</h3><div class=card><div class=two><input id=cnm placeholder="Customer name"><button class=b onclick="addCust()">Add</button></div>
 <div class=chips>${S.customers.map(c=>used(c)?`<span class=pill>${esc(c.n)}</span>`:`<button onclick="del('customers','${c.id}')">${esc(c.n)} ${pend=='customers'+c.id?'Sure?':'✕'}</button>`).join('')||'<small>No customers yet</small>'}</div></div>
